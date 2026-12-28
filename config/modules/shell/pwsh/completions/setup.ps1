@@ -93,7 +93,9 @@ Set-PSReadLineKeyHandler -Key Tab -BriefDescription 'Search completions and help
         # Only the selected row reaches the preview. fzf replaces {f} with
         # a temporary filename, so completion text stays out of the command.
         $scriptPath = "$PSScriptRoot/preview.ps1".Replace("'", "''")
-        $preview = "& '$scriptPath' {f}"
+        # Windows temp paths can contain spaces, parentheses and apostrophes.
+        $rowFile = if ($IsWindows) { "@'`n{f}`n'@" } else { '{f}' }
+        $preview = "& '$scriptPath' $rowFile"
 
         # Measure the actual input rows, including wrapped lines. Start fzf
         # below the entire command even if Tab was pressed in the middle.
@@ -130,12 +132,55 @@ Set-PSReadLineKeyHandler -Key Tab -BriefDescription 'Search completions and help
             "--preview=$preview", '--preview-window=right,55%,wrap,hidden'
         )
 
-        # fzf returns to the input row, which may have scrolled up. Redrawing
-        # at PSReadLine's old row would duplicate the prompt after a blank gap.
         # Esc is a normal cancellation, so keep the last command's exit code.
         $lastStatus = $global:LASTEXITCODE
-        $index = & "$PSScriptRoot/help.ps1" $result $line | fzf @options
+        if ($IsWindows) {
+            # PowerShell redirects stderr inside a key handler. Windows fzf
+            # needs the console handle on stderr to honor --height.
+            $fzf = Get-Command fzf.exe -CommandType Application -ErrorAction Stop
+            $startInfo = [Diagnostics.ProcessStartInfo]::new($fzf.Source)
+            $startInfo.WorkingDirectory = (Get-Location -PSProvider FileSystem).Path
+            $startInfo.RedirectStandardInput = $true
+            $startInfo.StandardInputEncoding = [Text.UTF8Encoding]::new($false)
+            $startInfo.RedirectStandardOutput = $true
+
+            foreach ($option in $options) { $startInfo.ArgumentList.Add($option) }
+
+            $picker = [Diagnostics.Process]::Start($startInfo)
+            try {
+                # Enter and Esc can close the pipe before all rows arrive.
+                # Ignore only broken or closing pipes, then check fzf's result.
+                try {
+                    & "$PSScriptRoot/help.ps1" $result $line |
+                    ForEach-Object { $picker.StandardInput.WriteLine($_) }
+                    $picker.StandardInput.Close()
+                }
+                catch [IO.IOException] {
+                    $code = $_.Exception.GetBaseException().HResult -band 0xffff
+                    if ($code -notin 109, 232) { throw }
+                }
+
+                # Read the selected index from fzf's output.
+                $index = $picker.StandardOutput.ReadToEnd().Trim()
+                $picker.WaitForExit()
+
+                # No match (1) and cancellation (130) leave the input intact.
+                if ($picker.ExitCode -notin 0, 1, 130) {
+                    Write-Warning "fzf exited with code $($picker.ExitCode)"
+                }
+                if ($picker.ExitCode -ne 0) { $index = $null }
+            }
+            finally {
+                $picker.Dispose()
+            }
+        }
+        else {
+            $index = & "$PSScriptRoot/help.ps1" $result $line | fzf @options
+        }
         $global:LASTEXITCODE = $lastStatus
+
+        # fzf returns to the input row, which may have scrolled up. Redrawing
+        # at PSReadLine's old row would duplicate the prompt after a blank gap.
         $row = [Console]::CursorTop
         if ($row -ne $end) {
             [PSConsoleReadLine]::InvokePrompt($null, [Math]::Max(0, $row - $promptRows))

@@ -23,12 +23,12 @@
       "keys": "ctrl+c"
     },
     {
-      "id": "Terminal.PasteFromClipboard",
-      "keys": "ctrl+v"
-    },
-    {
       "id": "Terminal.FindText",
       "keys": "ctrl+f"
+    },
+    {
+      "id": "Terminal.PasteFromClipboard",
+      "keys": "ctrl+v"
     }
   ],
   "newTabMenu": [
@@ -69,14 +69,9 @@
         "name": "Command Prompt"
       },
       {
-        "commandline": "ssh.exe homelab",
-        "guid": "{01a2af3d-e776-77e4-a4a2-a2852dd4eccf}",
-        "name": "Homelab"
-      },
-      {
         "commandline": "ssh.exe homelab-server",
         "guid": "{35b7b1c4-9680-4279-aaf3-a177fd826273}",
-        "name": "Homelab Server"
+        "name": "Homelab"
       },
       {
         "commandline": "pwsh.exe -NoLogo",
@@ -97,6 +92,11 @@
         "icon": "ms-appx:///ProfileIcons/vs-pwsh.png",
         "name": "Visual Studio PowerShell",
         "startingDirectory": "C:\\Program Files\\Microsoft Visual Studio\\18\\Professional"
+      },
+      {
+        "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+        "hidden": false,
+        "name": "Windows PowerShell"
       }
     ]
   },

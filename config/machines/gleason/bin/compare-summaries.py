@@ -32,6 +32,8 @@ def parse_file(path):
 
 
 def main():
+    """The program main entry point."""
+
     if len(sys.argv) != 3:
         print(f"Usage: {sys.argv[0]} FILE1 FILE2")
         sys.exit(1)
