@@ -51,11 +51,11 @@ On WSL2, `mc upgrade` updates both Homebrew and Ubuntu system packages.
 ## Usage
 
 ```powershell
-mc show          # Inspect the selected machine
+mc show          # List the selected machine's scripts, packages and files
 mc deploy -n     # Preview setup
 mc deploy        # Apply the selected machine's configuration
 mc deploy shell  # Apply only the shell module and its prerequisites
-mc upgrade       # Upgrade packages and run maintenance scripts
+mc upgrade       # Upgrade all managed packages and run maintenance scripts
 mc sync          # Sync main, submodules and the CLI
 ```
 
@@ -64,9 +64,8 @@ For diagnostic traces and tracebacks, use `mc --debug deploy -n`.
 
 ## Post-installation
 
-- **Tailscale** — Sign in to reach connected machines over SSH using the keys
-  stored in 1Password.
-- **1Password** — On machines using `onepass`, sign in and open Developer
-  settings. Enable **SSH Agent**, **Generate SSH config files with bookmarked
-  hosts** and **Developer Integrations**. Restart 1Password so its SSH agent
-  can take over.
+Follow the steps for the modules selected by your machine.
+
+- **1Password** — [Enable desktop integrations](config/modules/onepass/README.md) for the CLI, SSH and Git signing.
+- **Tailscale** — [Connect the device](config/modules/tailscale/README.md) if sign-in is still pending.
+- **SSH** — [Check which keys can sign in](config/modules/ssh/README.md) on machines accepting remote connections.

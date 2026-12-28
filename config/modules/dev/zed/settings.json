@@ -103,11 +103,12 @@
     "swift": true,
 
     // File formats
-    "html": true,
-    "ini": true,
-    "env": true,
-    "log": true,
+    "markdownlint": true,
     "mermaid": true,
+    "log": true,
+    "env": true,
+    "ini": true,
+    "html": true,
     "toml": true,
     "xml": true,
 
@@ -116,6 +117,8 @@
     "dockerfile": true,
     "git-firefly": true,
     "python-requirements": true,
+    "package-swift-lsp": true,
+    "make": true,
   },
   // ══════════════════════════════════════════════════════════════════════════
   // MARK: Intellisense
@@ -154,6 +157,9 @@
       "code_actions_on_format": {
         "source.organizeImports.ruff": true,
       },
+    },
+    "Swift": {
+      "language_servers": ["sourcekit-lsp", "package-swift-lsp"],
     },
     "JSON": {
       "tab_size": 2,
@@ -204,14 +210,14 @@
       ],
     },
     {
-      "host": "pc",
+      "host": "homelab-server",
       "args": [],
       "projects": [
         {
           "paths": ["~"],
         },
         {
-          "paths": ["~/.machine"],
+          "paths": ["~/homelab"],
         },
       ],
     },
@@ -230,6 +236,11 @@
   },
   "agent_servers": {
     "codex-acp": {
+      "default_config_options": {
+        "reasoning_effort": "low",
+        "fast-mode": "fast",
+        "mode": "agent",
+      },
       "type": "registry",
     },
     "claude-acp": {

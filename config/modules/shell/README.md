@@ -1,4 +1,4 @@
-# PowerShell and GitHub
+# PowerShell, GitHub and SSH
 
 ## GitHub authentication
 
@@ -20,6 +20,19 @@ gh auth refresh --hostname github.com --scopes workflow
 gh auth status --hostname github.com
 ```
 
+## SSH client
+
+On Windows, `shell` installs the built-in OpenSSH Client if needed. Only the
+`ssh` module enables incoming connections.
+
+Put local host aliases in separate files under `~/.ssh/config.d/`. The managed
+`~/.ssh/config` includes every file there. Run `ssh -G HOST` to inspect the
+resolved settings without connecting.
+
+Ordinary SSH works with local keys. For keys stored in 1Password, enable the
+[SSH agent](../onepass/README.md). To accept connections on this machine,
+see [SSH server setup](../ssh/README.md).
+
 ## Machine-specific settings
 
 Declare public environment variables in the `env` property of the
@@ -31,10 +44,14 @@ optional profile.
 
 ## Shortcuts
 
-| Keys   | Action                                               |
-| ------ | ---------------------------------------------------- |
-| Tab    | Open the inline completion menu, then type to filter |
-| Ctrl+R | Search command history                               |
-| Ctrl+T | Pick files                                           |
-| Alt+C  | Change directories                                   |
-| Alt+A  | Search previous command arguments                    |
+| Keys      | Action                                           |
+| --------- | ------------------------------------------------ |
+| Tab       | Complete a single match or search names and help |
+| Ctrl+/    | Toggle the detailed preview on the right         |
+| Ctrl+U/D  | Scroll the preview up or down half a page        |
+| PgUp/PgDn | Scroll the preview up or down a full page        |
+| Shift+Tab | Open PowerShell's built-in menu at the prompt    |
+| Ctrl+R    | Search command history                           |
+| Ctrl+T    | Pick files                                       |
+| Alt+C     | Change directories                               |
+| Alt+A     | Search previous command arguments                |

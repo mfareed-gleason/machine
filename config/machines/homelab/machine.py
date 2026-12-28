@@ -1,10 +1,9 @@
-"""PC machine manifest for Windows and WSL."""
+"""Homelab manifest for Windows and WSL."""
 
 from pathlib import Path
 
 from app.config.models import Machine, Package, Platform
-from app.runtime.env import PLATFORM
-from config.modules import agents, dev, onepass, shell, ssh, system, tailscale, terminal
+from config.modules import agents, dev, docker, homelab, onepass, ssh, tailscale
 
 sib_script_install_path = '$env:STEAM_INPUT_BRIDGE_REPO = "$env:DEV\\steam-input-bridge"'
 sib_script_url = (
@@ -15,47 +14,22 @@ manifest = Machine(
     env={
         "DEV": Path.home() / "Dev",
         "ICLOUD": Path.home() / "iCloudDrive",
-        # Shared media storage
-        "MC_HOMELAB_MEDIA_DIR": Path("D:/Media"),
     },
-    modules=(
-        [
-            system,
-            shell,
-            dev,
-        ]
-        if PLATFORM == Platform.WSL
-        else [
-            system,
-            onepass,
-            shell,
-            ssh,
-            tailscale,
-            terminal,
-            agents,
-            dev,
-        ]
-    ),
+    modules=[onepass, docker, homelab, ssh, tailscale, agents, dev],
     packages=[
-        # System Utilities
-        Package(name="sys-internals", winget="Microsoft.Sysinternals.Suite"),
-        Package(name="power-toys", winget="microsoft.PowerToys"),
+        # Development
+        Package(name="visual-studio", winget="Microsoft.VisualStudio.Community"),
+        # System
         Package(name="cpu-z", winget="CPUID.CPU-Z"),
         Package(name="rufus", winget="Rufus.Rufus"),
-        Package(name="UniGetUI", winget="Devolutions.UniGetUI"),
-        # Files & Storage
-        Package(brew="rsync"),  # file sync (wsl only)
-        Package(brew="7zip", winget="7zip.7zip"),  # archiving
-        Package(name="icloud", winget="9PKTQ5699M62"),
         # Utilities
-        Package(name="raycast", winget="9PFXXSHC64H3"),
+        Package(name="icloud", winget="9PKTQ5699M62"),
         Package(name="craft", winget="LukiLabs.Craft"),
+        Package(name="discord", winget="Discord.Discord"),
         # FIXME: Spotify installer fails with winget error: -1978335212
         # Installer failed with exit code: 29
         # Spotify Installer - A Windows Store install of Spotify is already on the system.
         # Package(name="spotify", winget="Spotify.Spotify"),
-        Package(name="plex", winget="Plex.Plex"),
-        Package(name="discord", winget="Discord.Discord"),
         # ─────────────────────────────────────────────────────────────────────
         # Gaming
         # ─────────────────────────────────────────────────────────────────────

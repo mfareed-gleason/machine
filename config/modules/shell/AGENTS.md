@@ -2,29 +2,42 @@
 
 ## Login and profiles
 
-- Use PowerShell 7 for interactive sessions. Register Homebrew's stable `pwsh`
-  path directly on Unix so editors recognize it. Configure `-NoLogo` in terminal
-  applications that support startup arguments. Keep POSIX sh for scripts.
-- On Windows, configure Scoop `no_junction` before installing PowerShell and
-  Carapace. Use Scoop's stable launcher for OpenSSH with `DefaultShellArguments`
-  set to `-NoLogo`. Preserve profiles and remote-command arguments.
-- Use `powershell_config_dir()` for mapped files and generated environment.
-  Respect Unix `XDG_CONFIG_HOME` and redirected Windows Documents.
-  Load `env.mc.ps1` and optional `profile.mc.ps1` beside the current user's
-  all-hosts profile. Keep `GOPATH` at `~/.go` in the profile.
-- Keep history and downloaded modules local. Avoid application helpers, Python
-  startup calls and dotenv parsing. Group aliases by purpose, with platform
-  checks beside the affected commands.
+- Keep PowerShell 7 as the interactive shell. Register the stable Homebrew
+  `pwsh` path directly on Unix so editors recognize it. On Windows, configure
+  Scoop `no_junction` before PowerShell and Carapace installs. Use the stable
+  launcher for OpenSSH and keep remote command arguments intact.
+- Use `powershell_config_dir()` for both mappings and generated files. Respect
+  XDG paths and redirected Windows Documents. Keep history, downloaded modules
+  and credentials local. Avoid Python, dotenv parsing and network requests
+  during profile startup.
+- For editor or SSH failures, reproduce the actual launch mode and arguments.
+  A successful interactive shell doesn't verify an editor's environment probe.
 
-## Completion and input
+## Completion boundaries
 
-- Use PSCompletions for fuzzy Tab completion and help previews. Prefer inline
-  rendering for menus, history predictions and fzf pickers to preserve output.
-- Preserve fuzzy search and history bindings. Use Carapace where supported and
-  native completion elsewhere. Avoid duplicating dynamically available CLI specs.
-- Generate `mc --show-completion` from PowerShell so Typer detects the shell.
-  Avoid `--install-completion` because it edits the profile and execution policy.
-  Templates query mc dynamically and need no regeneration during sync.
-- Verify changes in a fresh interactive shell. For editor or SSH issues,
-  distinguish account login configuration, terminal arguments and noninteractive
-  commands. Test the affected mode before claiming it works.
+- Link `pwsh/completions/` as `completions/picker/`. Setup sources every
+  top-level `completions/*.ps1` as a generated completer. Generate
+  `mc --show-completion` from PowerShell. `--install-completion` can edit
+  the profile and execution policy.
+- Preserve native `TabExpansion2` for other consumers. Register Carapace
+  before generated completers and bind Tab last. Keep picker changes local
+  to Tab so PSFzf history and path shortcuts keep working.
+- Preserve one row per match in input order. Insert the original completion
+  by index, even when help resolves an alias or reformats a description.
+  Carapace can label flags, paths and subcommands alike as `ParameterValue`.
+- Use local help only. Public `mc` manuals describe unrelated tools. Never
+  execute a suggestion to obtain help, evaluate expressions, or serialize
+  arbitrary variables or sensitive file contents. Only explicitly public
+  values may enter fzf input, even when the preview is closed.
+
+## Verify affected interactions
+
+- Test changed bindings in a fresh interactive shell. For picker layout,
+  try `ls -` in narrow and wide color terminals and at the bottom row.
+  Toggle help with Ctrl+/, scroll without changing selection, cancel and type
+  again. Check for stray prompts, gaps and lost input.
+- For matching and insertion, try paths with spaces through `ls ` and `cd `,
+  parameter help with `gci -` and Shift+Tab's native menu. Searching `git `
+  for `introduced bug` should insert `bisect`.
+- For preview changes, use mock secrets and inspect the rows sent to fzf,
+  including rows for variables. Check an unknown help topic too.
