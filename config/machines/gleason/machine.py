@@ -15,6 +15,7 @@ manifest = Machine(
     modules=[dev, agents],
     packages=[
         Package(name="vs-professional", winget="microsoft.visualstudio.professional"),
+        Package(name="azure-cli", winget="microsoft.azureCLI"),
         Package(name="craft-docs", winget="LukiLabs.Craft"),
     ],
 )
